@@ -1,0 +1,40 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local environment & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+.env.production*
+.env.commercial*
+*.commercial.env
+commercial*.env
+deploy/secrets/
+*.pem
+*.key
+
+# Build & Cache
+node_modules/
+dist/
+build/
+.next/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+coverage/
+*.log
+
+# Local scratch & backups
+.tmp/
+scratch/
+*.db-wal
+*.db-shm
+*.db-journal

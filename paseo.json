@@ -1,0 +1,25 @@
+{
+  "worktree": {
+    "setup": [
+      "bash scripts/setup-hooks.sh --quiet"
+    ],
+    "teardown": [
+      "rm -rf .cache .tmp"
+    ],
+    "teardownTimeoutMs": 60000
+  },
+  "scripts": {
+    "check-fast": {
+      "command": "bash scripts/check.sh fast"
+    },
+    "check-full": {
+      "command": "bash scripts/check.sh full"
+    },
+    "self-test": {
+      "command": "bash scripts/check.sh self-test"
+    },
+    "setup-hooks": {
+      "command": "bash scripts/setup-hooks.sh"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Paseo worktree-include 配置
+# 当通过 Paseo 创建新的 Git Worktree 时，以下被 .gitignore 忽略的本地文件
+# 会自动从源工作区复制到新 worktree（保持 gitignored，绝不入库）。
+#
+# 注意：
+# - 严禁在此包含生产密钥（如 .env.production* / commercial*.env）
+# - 仅复制本地开发必需的轻量配置
+
+.env
+.env.local
+config/*.local.json
+!config/production.local.json

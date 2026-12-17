@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# 推送前完整门禁：复用同树 fast 结果（未改则免重跑），并执行全部 full 门禁、构建与量具自检。
+# 捕获 git 通过 stdin 传入的推送 ref 信息，供按变更范围感知的门禁使用。
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+if [ ! -t 0 ]; then
+  PRE_PUSH_REMOTE="${1:-origin}"
+  PRE_PUSH_REFS="$(cat)"
+  export PRE_PUSH_REMOTE PRE_PUSH_REFS
+fi
+exec bash "${ROOT}/scripts/check.sh" full

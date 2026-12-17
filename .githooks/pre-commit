@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# 提交前快门禁：防泄密、防幽灵/陈旧删除、Shell 体检、量具快速校验与 fast 技术栈插件。
+# 目标耗时 <= 15s，避免因等待过久诱发 --no-verify。
+# 耗时构建与性能红线放在 pre-push（scripts/check.sh full）。
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+exec bash "${ROOT}/scripts/check.sh" fast

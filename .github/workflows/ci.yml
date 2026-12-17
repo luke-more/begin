@@ -1,0 +1,32 @@
+name: Quality Gates CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    name: Full Quality Gates (Single Source of Truth)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run full quality gates (no cache)
+        env:
+          CI: "true"
+          CHECK_NO_CACHE: "1"
+        run: |
+          chmod +x scripts/*.sh scripts/*.py .githooks/*
+          bash scripts/check.sh full
