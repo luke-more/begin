@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 001 — 上线标准、基础门禁与 Paseo 多 Agent 协同落盘报告</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .theme-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .theme-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 820px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 24px 0 36px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+    .kpi-value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .kpi-desc { font-size: 12px; color: var(--text-secondary); }
+
+    /* Sections */
+    section {
+      margin-bottom: 40px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+    .section-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+    .card li { margin-bottom: 4px; }
+
+    /* Layer Tabs */
+    .layer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .layer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layer-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .layer-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .layer-desc { font-size: 13px; color: var(--text-secondary); margin: 0; flex: 1; }
+    .layer-files {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+    }
+
+    /* Diagram */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+      min-width: 720px;
+    }
+    .flow-node {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .flow-node.highlight {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .flow-node.green {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .flow-node strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
+    .flow-node span { display: block; font-size: 12px; color: var(--text-secondary); }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--surface-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code blocks */
+    .code-block {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 10px 0 0;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Status Pill */
+    .status-pass {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-ready {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Filter buttons */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .layer-grid, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid, .layer-grid, .grid-3 { grid-template-columns: 1fr; }
+      .hero { padding: 22px; }
+    }
+    @media print {
+      .topbar, .copy-btn, .filter-bar { display: none !important; }
+      body { background: #fff; color: #000; }
+      .hero, .card, .layer-card, .kpi-card, .table-wrap, .diagram-box {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="nav-links">
+        <a href="#gates">6 层防御与上线标准</a>
+        <a href="#paseo">Paseo 多 Agent 协同</a>
+        <a href="#verification">实测验证清单</a>
+        <a href="#github">GitHub 与 Worktree 指引</a>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">切换深色模式</button>
+    </div>
+
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge badge-green">全部门禁实测通过</span>
+        <span class="badge badge-blue">单一真相 · Fail-Closed</span>
+        <span class="badge badge-purple">Paseo v0.21.5 Worktree 已打通</span>
+        <span class="badge badge-amber">通用技术栈插件位就绪</span>
+      </div>
+      <h1>Project 001 工程基线落盘报告</h1>
+      <p class="subtitle">
+        参考桌面 <code>Multi-Agent-Merge-QA-Backup.zip</code> 提炼的 6 层多 Agent 防覆盖与质量保障体系，
+        结合本机 Paseo 多 Agent 编排与 Worktree 物理隔离机制，已完成本地 Git 仓库初始化、通用核心门禁落盘、
+        GitHub Actions CI 配置以及 Paseo 托管集成 Worktree 全链路验证。
+      </p>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">防御体系层级</div>
+        <div class="kpi-value">6 层</div>
+        <div class="kpi-desc">隔离 → 防覆盖 → 快/全门禁 → 自检护栏 → 原子发布</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">量具对照自检</div>
+        <div class="kpi-value" style="color: var(--green);">36 / 36</div>
+        <div class="kpi-desc">6 大核心守卫阳性必拦、阴性必放 100% 通过</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Paseo 托管 Worktree</div>
+        <div class="kpi-value">已实测</div>
+        <div class="kpi-desc">出生自动挂钩 <code>.githooks</code> + 加载 4 个托管脚本</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">基线提交</div>
+        <div class="kpi-value" style="font-family: ui-monospace, Menlo, monospace;">f6e3fdc</div>
+        <div class="kpi-desc"><code>main</code> 分支 22 份核心基线文件经 Hook 校验提交</div>
+      </div>
+    </div>
+
+    <!-- Section 1: 6-Layer Standards & Quality Gates -->
+    <section id="gates">
+      <div class="section-head">
+        <h2>一、上线标准与 6 层基础门禁体系</h2>
+        <span class="section-tag">docs/RELEASE_STANDARDS.md · scripts/check.sh</span>
+      </div>
+
+      <div class="diagram-box">
+        <div class="flow-row">
+          <div class="flow-node highlight">
+            <strong>L1 物理隔离</strong>
+            <span>Paseo 独立 Worktree<br/>独立分支 · 禁直推 main</span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <strong>L2 防覆盖三件套</strong>
+            <span>safe-commit CAS<br/>幽灵删除 / 陈旧删除</span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <strong>L3 快门禁 + 缓存</strong>
+            <span>pre-commit (fast)<br/>子树哈希 Fail-Closed</span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <strong>L4 全门禁 + CI</strong>
+            <span>pre-push (full)<br/>同口径 GitHub Actions</span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node green">
+            <strong>L5/L6 自检与发布</strong>
+            <span>--self-test + 防爆护栏<br/>flock 递增原子发布</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-grid">
+        <div class="layer-card">
+          <span class="layer-num">LAYER 1 · 架构隔离</span>
+          <h3 class="layer-title">Worktree 隔离 + 唯一集成官</h3>
+          <p class="layer-desc">并行开发 Agent 独享 Paseo Worktree，互不共享目录；合并入库由唯一集成官串行审计并核查风险标签。</p>
+          <div class="layer-files">paseo.json · .worktreeinclude · AGENTS.md</div>
+        </div>
+
+        <div class="layer-card">
+          <span class="layer-num">LAYER 2 · 防覆盖</span>
+          <h3 class="layer-title">CAS 原子提交 + 双向反回滚</h3>
+          <p class="layer-desc">共享 checkout 走 zsh 强校验 CAS；普通提交通过 Hook 自动拦截“索引删了磁盘还在”与“误删他人最近新增行”。</p>
+          <div class="layer-files">scripts/safe-commit.sh · check-ghost-deletions.py · check-stale-deletions.py</div>
+        </div>
+
+        <div class="layer-card">
+          <span class="layer-num">LAYER 3 · 快门禁</span>
+          <h3 class="layer-title">pre-commit 快检与子树缓存</h3>
+          <p class="layer-desc">提交前秒级校验 Shell 语法/变量吞噬、防泄密、防覆盖及 <code>fast-*.sh</code> 插件，用 Fail-Closed 子树哈希避免重复跑。</p>
+          <div class="layer-files">.githooks/pre-commit · scripts/check.sh · check-module-cache.py</div>
+        </div>
+
+        <div class="layer-card">
+          <span class="layer-num">LAYER 4 · 全门禁</span>
+          <h3 class="layer-title">pre-push + GitHub CI 单一真相</h3>
+          <p class="layer-desc">本地推送前与 GitHub Actions 执行同一份 <code>scripts/check.sh full</code>，覆盖全量量具自检与 <code>full-*.sh</code> 构建红线。</p>
+          <div class="layer-files">.githooks/pre-push · .github/workflows/ci.yml</div>
+        </div>
+
+        <div class="layer-card">
+          <span class="layer-num">LAYER 5 · 量具与护栏</span>
+          <h3 class="layer-title">量具先自检 + 命令防爆守卫</h3>
+          <p class="layer-desc">所有核心守卫自带 <code>--self-test</code> 防静默失效；<code>guard-bash.py</code> 拦截 <code>pkill</code>、受保护端口误杀、<code>--no-verify</code> 与强推。</p>
+          <div class="layer-files">scripts/guard-bash.py · check-secrets.py · lint-shell-vars.py</div>
+        </div>
+
+        <div class="layer-card">
+          <span class="layer-num">LAYER 6 · 发布与扩展</span>
+          <h3 class="layer-title">技术栈插件槽位 + 原子发布标准</h3>
+          <p class="layer-desc">后续引入 TS/Python/Go 等技术栈时只需放入 <code>scripts/gates/fast-*.sh</code> 或 <code>full-*.sh</code> 即自动纳入统一门禁。</p>
+          <div class="layer-files">scripts/gates/README.md · docs/RELEASE_STANDARDS.md</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Paseo Multi-Agent Collaboration -->
+    <section id="paseo">
+      <div class="section-head">
+        <h2>二、Paseo 多 Agent 协同机制</h2>
+        <span class="section-tag">docs/PASEO_COLLABORATION.md · Daemon v0.21.5</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card">
+          <h3>本机 Paseo 环境实况</h3>
+          <ul>
+            <li><strong>Daemon 状态</strong>：Desktop-managed <code>v0.21.5</code> 运行中（<code>127.0.0.1:6767</code>，<code>serverId: srv_AA0hTXDpl8hi</code>）。</li>
+            <li><strong>项目识别</strong>：<code>prj_6fff190d93328acd</code>（<code>001</code>，路径 <code>/Users/didi/001</code>）已自动升级识别为 <code>git</code> 项目。</li>
+            <li><strong>可用 Provider</strong>：当前 <code>antigravity</code> 可用（含 <code>default</code> / <code>accept-edits</code> / <code>auto</code> / <code>plan</code> / <code>full-access</code> 模式）；可在 Paseo Desktop 的 <em>Settings → Agent profiles</em> 补充角色化 Profile（如 Planner / Implementer / Reviewer）。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>核心编排与通信原语</h3>
+          <ul>
+            <li><strong>Worktree 隔离</strong>：<code>create_workspace(isolation: "worktree")</code> 支持 <code>branch-off</code> / <code>checkout-branch</code> / <code>checkout-pr</code>，自动运行 <code>.worktreeinclude</code> 与 <code>paseo.json</code> 的 <code>worktree.setup</code>。</li>
+            <li><strong>事件驱动等待</strong>：<code>create_agent</code> 默认 <code>notifyOnFinish: true</code>，子 Agent 完成、报错或需授权时自动回调唤醒主控，绝不轮询空耗。</li>
+            <li><strong>跨 Agent 干预</strong>：<code>send_agent_prompt</code> 支持 <code>steer</code>（步间注入）、<code>queue</code>（轮末必达）与 <code>interrupt</code>（立即中断改向）。</li>
+            <li><strong>长程自治</strong>：<code>create_heartbeat</code> 定时唤醒同一会话继续推进；<code>create_schedule</code> 定时拉起全新 Agent 巡检。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>协同范式</th>
+              <th>适用场景</th>
+              <th>Paseo 标准操作方式</th>
+              <th>文件修改权限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>并行开发（Fan-out Worktrees）</strong></td>
+              <td>多个互不依赖的功能或 Bug 同时推进</td>
+              <td>为每个任务 <code>create_workspace(worktree)</code> + <code>create_agent</code>，各自独立跑 <code>check.sh</code></td>
+              <td>各自独立 Worktree 可写</td>
+            </tr>
+            <tr>
+              <td><strong>实现-评审分离（Implement → Review）</strong></td>
+              <td>消除写代码 Agent 的自查盲区</td>
+              <td>Feature 完成后，在<strong>同一</strong> <code>workspaceId</code> 启动独立只读 Reviewer 审查 diff 与单测</td>
+              <td>Reviewer 严格只读</td>
+            </tr>
+            <tr>
+              <td><strong>独立顾问 / 委员会（Advisor / Committee）</strong></td>
+              <td>架构决策、卡死排障、多视角权衡</td>
+              <td>使用 <code>/paseo-advisor</code>（单顾问）或 <code>/paseo-committee</code>（双高推理 Agent 辩论收敛）</td>
+              <td>严格只读（禁止改代码）</td>
+            </tr>
+            <tr>
+              <td><strong>唯一集成官（Integrator）</strong></td>
+              <td>多路分支安全串行合入 <code>main</code></td>
+              <td>在专属 <code>Integrator Worktree</code> 逐个审校、融合冲突、跑 <code>check.sh full</code> 后推送 PR / <code>main</code></td>
+              <td>仅集成 Worktree 可写</td>
+            </tr>
+            <tr>
+              <td><strong>任务交接（Handoff）</strong></td>
+              <td>上下文过长或需换模型接力</td>
+              <td>使用 <code>/paseo-handoff</code> 生成自包含简报移交全新 Agent（可选新 Worktree）</td>
+              <td>按交接契约决定</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Verification Results -->
+    <section id="verification">
+      <div class="section-head">
+        <h2>三、已落盘资产与实测验证清单</h2>
+        <span class="section-tag">实测时间：2026-12-17</span>
+      </div>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-filter="all" type="button">全部验证项</button>
+        <button class="filter-btn" data-filter="gate" type="button">核心门禁与自检</button>
+        <button class="filter-btn" data-filter="worktree" type="button">Paseo &amp; Worktree</button>
+        <button class="filter-btn" data-filter="github" type="button">GitHub &amp; CI</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="verifyTable">
+          <thead>
+            <tr>
+              <th>检查项</th>
+              <th>分类</th>
+              <th>实测结果</th>
+              <th>实证细节</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="gate">
+              <td><code>scripts/lint-shell-vars.py --self-test</code></td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过（5/5）</span></td>
+              <td>拦下 <code>$MODE（fast）</code> 等非 ASCII 吞噬写法，放行 <code>${MODE}</code> 与注释</td>
+            </tr>
+            <tr data-cat="gate">
+              <td><code>scripts/check-secrets.py --self-test</code></td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过（12/12）</span></td>
+              <td>R1 敏感文件名、R2 哨兵、R3 本地密钥值、R4 云 AK/GitHub Token/私钥头全拦截</td>
+            </tr>
+            <tr data-cat="gate">
+              <td><code>scripts/check-ghost-deletions.py --self-test</code></td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过（2/2）</span></td>
+              <td>拦截 <code>git rm --cached</code> 幽灵删除，放行正常 <code>git rm</code></td>
+            </tr>
+            <tr data-cat="gate">
+              <td><code>scripts/check-stale-deletions.py --self-test</code></td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过（3/3）</span></td>
+              <td>拦截同文件覆盖删行与整文件误删（<code>+++ /dev/null</code>），放行正常追加</td>
+            </tr>
+            <tr data-cat="gate">
+              <td><code>scripts/check-module-cache.py --self-test</code></td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过（5 组）</span></td>
+              <td>验证冷未命中、无关改动命中、依赖 1 字节改动失效、CI/脏树/半暂存 Fail-Closed</td>
+            </tr>
+            <tr data-cat="gate">
+              <td><code>scripts/guard-bash.py --self-test</code></td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过（9/9）</span></td>
+              <td>拦截 <code>pkill</code>、受保护端口 <code>kill</code>、<code>--no-verify</code>、强推 <code>main</code>、<code>rm -rf .git</code></td>
+            </tr>
+            <tr data-cat="gate">
+              <td><code>.githooks/pre-commit</code> + 同树缓存复用</td>
+              <td>核心门禁与自检</td>
+              <td><span class="status-pass">通过</span></td>
+              <td>首次提交 <code>f6e3fdc</code> 自动触发 <code>fast</code>；随后 <code>full</code> 成功复用同树哈希 <code>dc187171</code>；<code>CHECK_NO_CACHE=1</code> 冷跑亦全绿</td>
+            </tr>
+            <tr data-cat="worktree">
+              <td>Paseo 托管 Worktree 创建与自动 Setup</td>
+              <td>Paseo &amp; Worktree</td>
+              <td><span class="status-pass">已打通</span></td>
+              <td>已创建 <code>Integrator Worktree</code>（<code>wks_f1c34fe24609ba0f</code>，分支 <code>integrator/workspace</code>，路径 <code>~/.paseo/worktrees/0d7fxouc/integrator</code>），自动生效 <code>core.hooksPath = .githooks</code> 并跑通 <code>check.sh fast</code></td>
+            </tr>
+            <tr data-cat="worktree">
+              <td><code>paseo.json</code> 托管脚本加载</td>
+              <td>Paseo &amp; Worktree</td>
+              <td><span class="status-pass">4 个已识别</span></td>
+              <td><code>list_workspace_scripts</code> 已加载 <code>check-fast</code>、<code>check-full</code>、<code>self-test</code>、<code>setup-hooks</code></td>
+            </tr>
+            <tr data-cat="github">
+              <td>GitHub Actions CI &amp; PR 风险审计模板</td>
+              <td>GitHub &amp; CI</td>
+              <td><span class="status-pass">已就绪</span></td>
+              <td><code>.github/workflows/ci.yml</code> 与本地共享 <code>scripts/check.sh full</code>（强跑 <code>CHECK_NO_CACHE=1</code>）</td>
+            </tr>
+            <tr data-cat="github">
+              <td>GitHub 远程仓库绑定与首次推送</td>
+              <td>GitHub &amp; CI</td>
+              <td><span class="status-ready">待填入仓库 URL</span></td>
+              <td>已提供一键脚本 <code>scripts/connect-github.sh</code>，在 GitHub 创建空仓库后执行一条命令即可关联推送</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: GitHub & Worktree Quick Actions -->
+    <section id="github">
+      <div class="section-head">
+        <h2>四、GitHub 关联与日常 Worktree 操作指引</h2>
+        <span class="section-tag">一键命令（点击右上角复制）</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. 确认 Git 署名并关联 GitHub 远程仓库</h3>
+          <p>当前本地仓库临时使用了 <code>didi &lt;didi@local.dev&gt;</code> 完成初始化提交；推送至 GitHub 前建议设为你的真实 GitHub 邮箱，并执行一键关联脚本：</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">复制</button>
+<pre style="margin:0;">cd /Users/didi/001
+git config user.name "你的名字"
+git config user.email "你的GitHub邮箱"
+
+# 关联你在 GitHub 建好的空仓库并推送 main（自动触发 pre-push 全门禁）
+bash scripts/connect-github.sh https://github.com/&lt;owner&gt;/&lt;repo&gt;.git</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. 在 Paseo 中开启新的并行开发 Worktree</h3>
+          <p>关联 GitHub 后，每次开启新功能请显式基于 <code>origin/main</code> 拉出隔离 Worktree（出生即自动挂载门禁 Hook）：</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">复制</button>
+<pre style="margin:0;"># 方式 A：仅创建 Worktree 工作区
+paseo workspace create \
+  --isolation worktree \
+  --mode branch-off \
+  --new-branch feat/my-feature \
+  --worktree-slug feat-my-feature \
+  --base origin/main
+
+# 方式 B：创建 Worktree 并直接启动一个开发 Agent
+paseo run --provider antigravity \
+  --new-workspace worktree --worktree-mode branch-off \
+  --new-branch feat/my-feature --base origin/main \
+  "请阅读 AGENTS.md 后实现目标功能并跑通 bash scripts/check.sh full"</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h3>3. GitHub 仓库建议开启的 <code>main</code> 分支保护规则</h3>
+        <ul>
+          <li><strong>Require a pull request before merging</strong>：禁止任何人或 Agent 直接 push <code>main</code>，所有改动走 PR。</li>
+          <li><strong>Require status checks to pass before merging</strong>：勾选 <code>Full Quality Gates (Single Source of Truth)</code>，确保远端无缓存全量门禁全绿。</li>
+          <li><strong>Block force pushes &amp; deletions</strong>：锁死 <code>main</code> 历史，杜绝强推覆盖。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>Project 001 · 多 Agent 协同工程基线报告（单文件离线可用）</span>
+      <span>工作区：<code>/Users/didi/001</code> · 集成 Worktree：<code>~/.paseo/worktrees/0d7fxouc/integrator</code></span>
+    </footer>
+  </div>
+
+  <script>
+    // 主题切换
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    toggleBtn.addEventListener("click", () => {
+      const dark = root.getAttribute("data-theme") === "dark";
+      root.setAttribute("data-theme", dark ? "light" : "dark");
+      toggleBtn.textContent = dark ? "切换深色模式" : "切换浅色模式";
+    });
+
+    // 验证项筛选
+    const filterBar = document.getElementById("filterBar");
+    const rows = document.querySelectorAll("#verifyTable tbody tr");
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.getAttribute("data-filter");
+      rows.forEach((tr) => {
+        const show = target === "all" || tr.getAttribute("data-cat") === target;
+        tr.style.display = show ? "" : "none";
+      });
+    });
+
+    // 一键复制
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pre = btn.parentElement.querySelector("pre");
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = "已复制";
+          setTimeout(() => (btn.textContent = "复制"), 1600);
+        } catch {
+          btn.textContent = "复制失败";
+          setTimeout(() => (btn.textContent = "复制"), 1600);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
